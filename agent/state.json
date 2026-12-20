@@ -1,0 +1,79 @@
+{
+  "mini-rag-search-engine": {
+    "package": "mini_rag_engine",
+    "summary": "Mini RAG Search Engine is a self-contained, offline retrieval engine for question answering built from scratch in Python using only the standard library, NumPy, and SciPy. It combines overlapping text chunking, Okapi BM25 keyword search, latent semantic analysis dense vector search, hybrid rank fusion, and lightweight feature-based reranking. An integrated evaluation suite benchmarks each retrieval stage with Recall@k, MRR, and nDCG@k on a built-in synthetic QA corpus.",
+    "modules": [
+      {
+        "name": "corpus",
+        "goal": "Generates a built-in synthetic multi-topic document corpus and labeled QA queries with graded relevance judgments for offline evaluation.",
+        "depends_on": [],
+        "status": "done",
+        "failed_runs": 0
+      },
+      {
+        "name": "chunker",
+        "goal": "Provides text normalization, tokenization, and sliding-window overlapping chunking with parent document and span metadata.",
+        "depends_on": [],
+        "status": "todo",
+        "failed_runs": 0
+      },
+      {
+        "name": "bm25",
+        "goal": "Implements an Okapi BM25 inverted-index keyword retriever from scratch with configurable k1 and b parameters for top-k chunk scoring.",
+        "depends_on": [
+          "chunker"
+        ],
+        "status": "todo",
+        "failed_runs": 0
+      },
+      {
+        "name": "lsa_retriever",
+        "goal": "Constructs a TF-IDF term-chunk matrix and applies truncated SVD latent semantic analysis using NumPy and SciPy for dense cosine-similarity retrieval.",
+        "depends_on": [
+          "chunker"
+        ],
+        "status": "todo",
+        "failed_runs": 0
+      },
+      {
+        "name": "fusion",
+        "goal": "Merges ranked candidate lists from heterogeneous retrievers via reciprocal rank fusion (RRF) and min-max normalized weighted score blending.",
+        "depends_on": [],
+        "status": "todo",
+        "failed_runs": 0
+      },
+      {
+        "name": "reranker",
+        "goal": "Rescores top candidate chunks using a feature-based scorer combining exact phrase matches, query-term coverage, term proximity, and upstream retriever scores.",
+        "depends_on": [
+          "chunker"
+        ],
+        "status": "todo",
+        "failed_runs": 0
+      },
+      {
+        "name": "metrics",
+        "goal": "Computes Recall@k, Mean Reciprocal Rank (MRR), and Normalized Discounted Cumulative Gain (nDCG@k) per query and aggregates mean evaluation reports.",
+        "depends_on": [],
+        "status": "todo",
+        "failed_runs": 0
+      },
+      {
+        "name": "pipeline",
+        "goal": "Connects corpus generation, chunking, BM25, LSA, hybrid fusion, reranking, and evaluation into an end-to-end retriever with a runnable main() demo comparing each stage.",
+        "depends_on": [
+          "corpus",
+          "chunker",
+          "bm25",
+          "lsa_retriever",
+          "fusion",
+          "reranker",
+          "metrics"
+        ],
+        "status": "todo",
+        "failed_runs": 0
+      }
+    ],
+    "repo": "mini-rag-search-engine"
+  }
+}
