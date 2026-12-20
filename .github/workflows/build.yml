@@ -1,0 +1,70 @@
+name: Build next module
+
+on:
+  schedule:
+    - cron: "37 14 * * *" # checks daily; agent/today.py picks 2-3 random days a week
+  workflow_dispatch: # "Run workflow" button on the Actions tab, builds on any day
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      OWNER: ${{ github.repository_owner }}
+      OWNER_ID: ${{ github.repository_owner_id }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Is today a build day?
+        id: day
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then go=yes; else go=$(python3 agent/today.py); fi
+          echo "Build today: $go"
+          echo "go=$go" >> "$GITHUB_OUTPUT"
+
+      - name: Prepare test sandbox
+        if: steps.day.outputs.go == 'yes'
+        run: docker build -q -t ml-lab-sandbox -f agent/Dockerfile .
+
+      - name: Build module
+        id: build
+        if: steps.day.outputs.go == 'yes'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_MODELS: ${{ vars.GEMINI_MODELS }}
+          GROQ_MODELS: ${{ vars.GROQ_MODELS }}
+        run: |
+          code=0
+          python3 agent/build.py || code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          if [ "$code" != 0 ] && [ "$code" != 2 ]; then exit "$code"; fi
+
+      - name: Push to the project's repo
+        if: steps.build.outputs.code == '0'
+        env:
+          REPO_TOKEN: ${{ secrets.REPO_TOKEN }}
+        run: python3 agent/publish.py
+
+      - name: Save progress
+        if: steps.day.outputs.go == 'yes'
+        run: |
+          # Bookkeeping only, so it is committed by the bot and not counted as your contribution
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects.md agent/state.json
+          git commit -m "Update progress"
+          git pull --rebase --autostash
+          git push
+
+      - name: Report a failed module
+        if: steps.build.outputs.code == '2'
+        run: |
+          echo "::error::This module did not pass its tests, so no code was committed. It will be retried next run."
+          exit 1
