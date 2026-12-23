@@ -14,7 +14,7 @@
         "name": "chunker",
         "goal": "Provides text normalization, tokenization, and sliding-window overlapping chunking with parent document and span metadata.",
         "depends_on": [],
-        "status": "todo",
+        "status": "done",
         "failed_runs": 0
       },
       {
